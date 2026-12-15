@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C++ · Коллоквиум</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --card: #17171e;
+  --code: #0d0d12;
+  --text: #f5f5f7;
+  --muted: #aaaab7;
+  --purple: #b69cff;
+  --blue: #67ceff;
+  --green: #65e4ae;
+  --orange: #ffb36b;
+  --pink: #ff93c2;
+  --border: #30303b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: max(8px, env(safe-area-inset-top))
+           8px
+           max(24px, env(safe-area-inset-bottom));
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+}
+
+h1, h2, h3 { line-height: 1.2; }
+h1 { font-size: 21px; margin: 8px 3px; }
+h2 { font-size: 18px; margin: 6px 0 10px; }
+h3 { font-size: 15px; margin: 12px 0 5px; }
+
+p { margin: 6px 0; }
+ul, ol { margin: 6px 0; padding-left: 20px; }
+li { margin: 4px 0; }
+
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 3px 12px;
+}
+
+.eyebrow {
+  display: block;
+  color: var(--accent, var(--purple));
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:active { opacity: .7; }
+
+.button strong {
+  display: block;
+  color: var(--accent, var(--text));
+  font-size: 15px;
+}
+
+.button small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  overflow-x: auto;
+  max-width: 100%;
+  background: var(--code);
+  border-radius: 11px;
+  padding: 10px;
+  margin: 8px 0;
+  color: #d7dcff;
+  font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace;
+  white-space: pre;
+  overflow-wrap: normal;
+  -webkit-overflow-scrolling: touch;
+}
+
+code { color: #d7dcff; }
+
+.back {
+  text-align: center;
+  margin-top: 12px;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.section {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin: 16px 3px 7px;
+}
+
+@media (max-width: 220px) {
+  body { font-size: 14px; }
+  h1 { font-size: 18px; }
+  h2 { font-size: 16px; }
+  .button { padding: 10px; }
+  .card { padding: 10px; }
+}
+</style>
+</head>
+
+<body>
+<div id="app"></div>
+
+<script>
+/*
+  Формат теории:
+  p — абзац
+  h — подзаголовок
+  l — пункт списка
+  c — код
+*/
+
+const theory = [
+  {
+    id: "base",
+    cat: "inheritance",
+    title: "Базовый и производный класс",
+    blocks: [
+      ["p", "Базовый класс — класс, на основе которого создаётся другой класс. Производный класс содержит подобъект базового класса и может добавлять свои поля и методы."],
+      ["c", "class Derived : public Base {\n  // свои поля и методы\n};"],
+      ["p", "Производный класс может переопределять виртуальные методы базы и скрывать её имена."]
+    ]
+  },
+  {
+    id: "access",
+    cat: "inheritance",
+    title: "Доступ и типы наследования",
+    blocks: [
+      ["h", "Доступ к членам"],
+      ["l", "public: доступен извне, если доступен сам объект."],
+      ["l", "protected: доступен методам и друзьям класса, а также производным классам с ограничениями языка."],
+      ["l", "private: напрямую доступен только методам и друзьям своего класса, но не методам потомка."],
+      ["h", "Способ наследования"],
+      ["l", "public: public и protected члены базы сохраняют свой уровень доступа."],
+      ["l", "protected: public и protected члены базы становятся protected в производном классе."],
+      ["l", "private: public и protected члены базы становятся private в производном классе."],
+      ["p", "Private-члены базы напрямую недоступны методам потомка при любом способе наследования. Для class наследование по умолчанию private, для struct — public."]
+    ]
+  },
+  {
+    id: "restrictions",
+    cat: "inheritance",
+    title: "Что не наследуется",
+    blocks: [
+      ["l", "Конструкторы не наследуются автоматически, но их можно явно унаследовать через using Base::Base;."],
+      ["l", "Деструктор базы не наследуется как деструктор производного класса; при разрушении объекта вызываются оба деструктора."],
+      ["l", "Оператор присваивания производного класса обычно скрывает одноимённые операторы базы; их можно ввести через using Base::operator=;."],
+      ["l", "Отношения дружбы не наследуются."],
+      ["p", "Перегруженный class-specific operator new базового класса может быть найден для производного: утверждать, что он всегда не наследуется, неверно."]
+    ]
+  },
+  {
+    id: "names",
+    cat: "inheritance",
+    title: "Одинаковые имена и сокрытие",
+    blocks: [
+      ["p", "Если производный класс объявляет имя, оно скрывает одноимённые объявления базы при обычном поиске имени — даже если параметры функций отличаются."],
+      ["p", "К скрытому члену базы можно обратиться через Base::имя. Для функций также можно использовать using Base::f;."],
+      ["c", "class B : public A {\npublic:\n  using A::f;\n  void f(int, int);\n};"],
+      ["p", "Доступность private-членов при этом не меняется. Переопределение виртуальной функции и сокрытие имени — разные понятия."]
+    ]
+  },
+  {
+    id: "conversion",
+    cat: "inheritance",
+    title: "Преобразования и срезка",
+    blocks: [
+      ["l", "Указатель или ссылка на производный класс неявно преобразуется к указателю или ссылке на доступную и однозначную базу."],
+      ["l", "При копировании производного объекта в объект базы сохраняется только базовая часть. Это срезка — slicing."],
+      ["l", "Обратное преобразование не является неявным. Для полиморфной базы dynamic_cast проверяет реальный тип во время выполнения."],
+      ["c", "Base* p = &derived;\nDerived* d = dynamic_cast<Derived*>(p);\nif (d) { /* объект подходит */ }"],
+      ["p", "Непроверенное приведение к неподходящему производному типу может привести к неопределённому поведению."]
+    ]
+  },
+  {
+    id: "multiple",
+    cat: "inheritance",
+    title: "Множественное и виртуальное наследование",
+    blocks: [
+      ["p", "При множественном наследовании класс имеет несколько прямых баз. Непрямая база — база одной из его баз."],
+      ["c", "class B : public virtual A {};\nclass C : public virtual A {};\nclass D : public B, public C {};"],
+      ["p", "В ромбе виртуальное наследование создаёт один общий подобъект A. Без virtual у D обычно две копии A."],
+      ["p", "Виртуальную базу инициализирует конструктор самого производного создаваемого объекта. Если её конструктор по умолчанию подходит, явный вызов не обязателен."]
+    ]
+  },
+  {
+    id: "constructors",
+    cat: "inheritance",
+    title: "Конструкторы и деструкторы",
+    blocks: [
+      ["c", "Derived(int x) : Base(x), field(x) {\n  // тело\n}"],
+      ["h", "Порядок создания"],
+      ["l", "1. Виртуальные базы — при создании самого производного объекта."],
+      ["l", "2. Прямые невиртуальные базы — в порядке перечисления в объявлении класса."],
+      ["l", "3. Поля — в порядке объявления в классе."],
+      ["l", "4. Тело конструктора."],
+      ["p", "Порядок записи в списке инициализации его не меняет. Если база не указана, используется её конструктор по умолчанию, если он доступен."],
+      ["p", "Разрушение идёт в обратном порядке: тело деструктора, поля, базы."]
+    ]
+  },
+
+  {
+    id: "polymorphism",
+    cat: "virtual",
+    title: "Полиморфизм и связывание",
+    blocks: [
+      ["p", "Полиморфизм позволяет работать с объектами разных производных классов через общий интерфейс базы."],
+      ["l", "Раннее связывание: реализация определяется по статической информации, например при вызове невиртуального метода."],
+      ["l", "Позднее связывание: при виртуальном вызове через указатель или ссылку выбирается окончательное переопределение по типу объекта."],
+      ["c", "Base* p = &derived;\np->f(); // если f виртуальна:\n        // вызывается версия Derived"],
+      ["p", "Оптимизатор может определить результат заранее, не меняя поведения программы."]
+    ]
+  },
+  {
+    id: "virtual_definition",
+    cat: "virtual",
+    title: "Виртуальная функция",
+    blocks: [
+      ["p", "Виртуальная функция — нестатическая функция-член, объявленная virtual или переопределяющая виртуальную функцию базы."],
+      ["c", "class Base {\npublic:\n  virtual void f();\n};\n\nclass Derived : public Base {\npublic:\n  void f() override;\n};"],
+      ["p", "Виртуальная функция может быть public, protected или private. Доступ проверяется по статическому типу выражения."]
+    ]
+  },
+  {
+    id: "virtual_rules",
+    cat: "virtual",
+    title: "Правила виртуальных функций",
+    blocks: [
+      ["l", "Виртуальной может быть только нестатическая функция-член. Конструктор виртуальным быть не может."],
+      ["l", "Дружественная функция не является членом класса и сама по себе виртуальной быть не может."],
+      ["l", "В потомке virtual можно повторить, но не обязательно; override проверяет корректность переопределения."],
+      ["l", "Для переопределения должны подходить имя, параметры, cv- и ref-квалификаторы. Возвращаемый тип совпадает либо допустимо ковариантен."],
+      ["l", "Иная сигнатура не переопределяет функцию и может скрыть имя базы."],
+      ["l", "Если функция не переопределена, используется унаследованная реализация."],
+      ["l", "Явный вызов p->Base::f() подавляет виртуальную диспетчеризацию."],
+      ["l", "В конструкторе и деструкторе виртуальный вызов для создаваемого или разрушаемого объекта ограничен текущим уровнем иерархии."],
+      ["l", "Аргументы по умолчанию выбираются по статическому типу."],
+      ["l", "Перегруженная операция-член может быть виртуальной."],
+      ["p", "Если объект производного класса удаляют через указатель на базу, деструктор базы обычно должен быть virtual. Иначе такое удаление обычно вызывает неопределённое поведение."]
+    ]
+  },
+  {
+    id: "abstract",
+    cat: "virtual",
+    title: "Чистая виртуальная функция",
+    blocks: [
+      ["c", "class Shape {\npublic:\n  virtual void draw() = 0;\n  virtual ~Shape() = default;\n};"],
+      ["p", "Класс абстрактен, если хотя бы одна виртуальная функция имеет чистый окончательный overrider. Объект абстрактного класса создать нельзя."],
+      ["p", "Производный класс станет конкретным, если обеспечит необходимые реализации. Указатели и ссылки на абстрактный класс использовать можно."],
+      ["p", "Чистая виртуальная функция тоже может иметь определение вне класса."]
+    ]
+  },
+  {
+    id: "vtable",
+    cat: "virtual",
+    title: "Как работает позднее связывание",
+    blocks: [
+      ["p", "Частая реализация: у полиморфного объекта есть скрытая информация, позволяющая найти таблицу виртуальных функций — vtable."],
+      ["p", "При виртуальном вызове через объект находят нужную запись таблицы и вызывают её реализацию."],
+      ["p", "Стандарт C++ не требует именно vtable или vptr: это распространённая деталь реализации, а не обязательное устройство."]
+    ]
+  },
+  {
+    id: "calls",
+    cat: "virtual",
+    title: "Виртуальные и обычные вызовы",
+    blocks: [
+      ["c", "A x;\nB y;\nA* pa = &x;\nB* pb = &y;\n\npa->Func1(1); // A::Func1\nx.Func1(2);   // A::Func1\npa = &y;\npa->Func1(3); // B::Func1\npb->Func1(3); // B::Func1"],
+      ["p", "Если Func1 виртуальна и B её переопределяет: вызовы через pa и pb — виртуальные; вызов через именованный объект x выбирает A::Func1."],
+      ["p", "Явная квалификация pa->A::Func1(1) отключает виртуальную диспетчеризацию."]
+    ]
+  },
+  {
+    id: "funcs",
+    cat: "virtual",
+    title: "Задача: Func1 и Func2",
+    blocks: [
+      ["c", "class A {\npublic:\n  virtual int Func1(int);\n  virtual void Func2(int);\n};\n\nclass B : public A {\npublic:\n  virtual int Func1(int, int);\n  void Func2(int) override;\n};"],
+      ["p", "Func2 в B переопределяет функцию A: параметры совпадают."],
+      ["p", "Func1(int, int) в B — отдельная функция, она может быть virtual, но не переопределяет Func1(int) из A и скрывает это имя при обычном поиске."]
+    ]
+  },
+
+  {
+    id: "fstream",
+    cat: "library",
+    title: "Файлы: fstream",
+    blocks: [
+      ["l", "ifstream — чтение файла."],
+      ["l", "ofstream — запись в файл."],
+      ["l", "fstream — чтение и запись."],
+      ["l", "open() открывает файл, close() закрывает, eof() сообщает об установленном признаке конца файла."],
+      ["l", "ios::in — чтение; ios::out — запись; ios::app — добавление в конец; ios::binary — двоичный режим."],
+      ["c", "#include <fstream>\n#include <string>\n\nstd::ifstream in(\"file.txt\");\nstd::string line;\nwhile (std::getline(in, line)) {\n  // обработка строки\n}"],
+      ["p", "Проверяйте успешность открытия. Обычно читают через while (getline(...)), а не while (!eof())."]
+    ]
+  },
+  {
+    id: "stl",
+    cat: "library",
+    title: "STL: основные части",
+    blocks: [
+      ["p", "STL — часть стандартной библиотеки C++, основанная на обобщённом программировании."],
+      ["l", "Контейнеры хранят элементы."],
+      ["l", "Итераторы позволяют обращаться к элементам и обходить диапазоны."],
+      ["l", "Алгоритмы обрабатывают диапазоны: find, sort и другие."],
+      ["l", "Аллокаторы управляют выделением памяти."]
+    ]
+  },
+  {
+    id: "containers",
+    cat: "library",
+    title: "vector, list и set",
+    blocks: [
+      ["l", "vector — динамический массив. Быстрый доступ по индексу, добавление в конец через push_back."],
+      ["l", "list — двусвязный список. Вставка и удаление по итератору, методы sort, merge, reverse. Индексации [] нет."],
+      ["l", "set — упорядоченный контейнер уникальных ключей. Основные операции: insert, find, lower_bound."],
+      ["p", "У list::merge оба списка должны быть предварительно упорядочены одинаковым способом."]
+    ]
+  },
+  {
+    id: "adapters",
+    cat: "library",
+    title: "queue, priority_queue и stack",
+    blocks: [
+      ["l", "queue — FIFO: первым вошёл, первым вышел. push, pop, front, back."],
+      ["l", "stack — LIFO: последним вошёл, первым вышел. push, pop, top."],
+      ["l", "priority_queue — очередь с приоритетом. По умолчанию top возвращает наибольший элемент; вся последовательность не обязана быть отсортирована."]
+    ]
+  }
+];
+
+const theoryCats = [
+  {
+    id: "inheritance",
+    name: "Наследование",
+    sub: "Классы, доступ, конструкторы",
+    color: "var(--purple)"
+  },
+  {
+    id: "virtual",
+    name: "Виртуальные функции",
+    sub: "Полиморфизм, вызовы, правила",
+    color: "var(--pink)"
+  },
+  {
+    id: "library",
+    name: "Библиотеки C++",
+    sub: "Файлы, STL и контейнеры",
+    color: "var(--blue)"
+  }
+];
+
+/*
+  Практика — решения из PDF.
+  Заголовки и rnd_fam / rnd_str добавлены к каждой
+  программе, где они нужны.
+*/
+
+const practice = [
+  {
+    id: "v1", cat: "vector",
+    title: "Числа, встречающиеся ровно один раз",
+    task: "Создать массив случайных чисел и записать во второй массив числа, встречающиеся ровно один раз.",
+    code: String.raw`#include <iostream>
+#include <vector>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+  srand(time(0));
+  vector<int> v1, v2;
+
+  for (int i = 0; i < 20; ++i)
+    v1.push_back(rand() % 10);
+
+  for (size_t i = 0; i < v1.size(); ++i) {
+    int count = 0;
+    for (size_t j = 0; j < v1.size(); ++j)
+      if (v1[i] == v1[j]) ++count;
+    if (count == 1) v2.push_back(v1[i]);
+  }
+
+  for (int x : v2) cout << x << " ";
+  return 0;
+}`
+  },
+  {
+    id: "v2", cat: "vector",
+    title: "Числа, кратные 5",
+    task: "Выбрать из массива случайных целых чисел в другой массив числа, кратные 5.",
+    code: String.raw`#include <iostream>
+#include <vector>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+  srand(time(0));
+  vector<int> v1, v2;
+
+  for (int i = 0; i < 15; ++i)
+    v1.push_back(rand() % 100);
+
+  for (int x : v1)
+    if (x % 5 == 0) v2.push_back(x);
+
+  for (int x : v2) cout << x << " ";
+  return 0;
+}`
+  },
+  {
+    id: "v3", cat: "vector",
+    title: "Удалить максимум: все вхождения",
+    task: "Создать массив из 20 случайных чисел и удалить все вхождения максимума.",
+    code: String.raw`#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+  srand(time(0));
+  vector<int> v;
+
+  for (int i = 0; i < 20; ++i)
+    v.push_back(rand() % 20);
+
+  int maxVal = *max_element(v.begin(), v.end());
+
+  for (auto it = v.begin(); it != v.end(); ) {
+    if (*it == maxVal) it = v.erase(it);
+    else ++it;
+  }
+
+  for (int x : v) cout << x << " ";
+  return 0;
+}`
+  },
+  {
+    id: "v4", cat: "vector",
+    title: "Удалить отрицательные числа",
+    task: "Создать массив из 20 случайных чисел разного знака и удалить отрицательные.",
+    code: String.raw`#include <iostream>
+#include <vector>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+  srand(time(0));
+  vector<int> v;
+
+  for (int i = 0; i < 20; ++i)
+    v.push_back(rand() % 20 - 10);
+
+  for (auto it = v.begin(); it != v.end(); ) {
+    if (*it < 0) it = v.erase(it);
+    else ++it;
+  }
+
+  for (int x : v) cout << x << " ";
+  return 0;
+}`
+  },
+  {
+    id: "v5", cat: "vector",
+    title: "Удалить самые длинные строки",
+    task: "Задать массив строк и удалить строки максимальной длины.",
+    code: String.raw`#include <iostream>
+#include <vector>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+string rnd_str(int len) {
+  string s;
+  for (int i = 0; i < len; ++i)
+    s += 'a' + rand() % 26;
+  return s;
+}
+
+int main() {
+  srand(time(0));
+  vector<string> v;
+
+  for (int i = 0; i < 10; ++i)
+    v.push_back(rnd_str(rand() % 10 + 1));
+
+  size_t maxLen = 0;
+  for (const string& s : v)
+    if (s.length() > maxLen) maxLen = s.length();
+
+  for (auto it = v.begin(); it != v.end(); ) {
+    if (it->length() == maxLen) it = v.erase(it);
+    else ++it;
+  }
+
+  for (const string& s : v) cout << s << endl;
+  return 0;
+}`
+  },
+  {
+    id: "v6", cat: "vector",
+    title: "Чётные числа Фибоначчи",
+    task: "Задать массив из n чисел Фибоначчи и выбрать чётные в другой массив.",
+    code: String.raw`#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+  int n = 15;
+  vector<int> fib = {0, 1}, even;
+
+  for (int i = 2; i < n; ++i)
+    fib.push_back(fib[i - 1] + fib[i - 2]);
+
+  for (int x : fib)
+    if (x % 2 == 0) even.push_back(x);
+
+  for (int x : even) cout << x << " ";
+  return 0;
+}`
+  },
+  {
+    id: "v7", cat: "vector",
+    title: "Удалить дубликаты",
+    task: "Создать массив случайных чисел и удалить повторяющиеся элементы.",
+    code: String.raw`#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+  srand(time(0));
+  vector<int> v;
+
+  for (int i = 0; i < 20; ++i)
+    v.push_back(rand() % 10);
+
+  sort(v.begin(), v.end());
+  auto last = unique(v.begin(), v.end());
+  v.erase(last, v.end());
+
+  for (int x : v) cout << x << " ";
+  return 0;
+}`
+  },
+
+  {
+    id: "l1", cat: "list",
+    title: "Удалить самые длинные фамилии",
+    task: "Удалить все фамилии максимальной длины.",
+    code: String.raw`#include <iostream>
+#include <list>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+string rnd_fam(int len) {
+  string s;
+  for (int i = 0; i < len; ++i)
+    s += 'a' + rand() % 26;
+  return s;
+}
+
+int main() {
+  srand(time(0));
+  list<string> l;
+
+  for (int i = 0; i < 10; ++i)
+    l.push_back(rnd_fam(rand() % 10 + 1));
+
+  size_t maxLen = 0;
+  for (const string& s : l)
+    if (s.length() > maxLen) maxLen = s.length();
+
+  for (auto it = l.begin(); it != l.end(); ) {
+    if (it->length() == maxLen) it = l.erase(it);
+    else ++it;
+  }
+
+  for (const string& s : l) cout << s << endl;
+  return 0;
+}`
+  },
+  {
+    id: "l2", cat: "list",
+    title: "Вставить fam перед самой длинной",
+    task: "Добавить фамилию fam перед первой самой длинной фамилией.",
+    code: String.raw`#include <iostream>
+#include <list>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+string rnd_fam(int len) {
+  string s;
+  for (int i = 0; i < len; ++i)
+    s += 'a' + rand() % 26;
+  return s;
+}
+
+int main() {
+  srand(time(0));
+  list<string> l;
+
+  for (int i = 0; i < 10; ++i)
+    l.push_back(rnd_fam(rand() % 10 + 1));
+
+  size_t maxLen = 0;
+  auto maxPos = l.begin();
+
+  for (auto it = l.begin(); it != l.end(); ++it) {
+    if (it->length() > maxLen) {
+      maxLen = it->length();
+      maxPos = it;
+    }
+  }
+
+  l.insert(maxPos, "fam");
+
+  for (const string& s : l) cout << s << endl;
+  return 0;
+}`
+  },
+  {
+    id: "l3", cat: "list",
+    title: "Сортировка списка",
+    task: "Задать список фамилий и отсортировать его.",
+    code: String.raw`#include <iostream>
+#include <list>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+string rnd_fam(int len) {
+  string s;
+  for (int i = 0; i < len; ++i)
+    s += 'a' + rand() % 26;
+  return s;
+}
+
+int main() {
+  srand(time(0));
+  list<string> l;
+
+  for (int i = 0; i < 10; ++i)
+    l.push_back(rnd_fam(rand() % 10 + 1));
+
+  l.sort();
+
+  for (const string& s : l) cout << s << endl;
+  return 0;
+}`
+  },
+  {
+    id: "l4", cat: "list",
+    title: "Слияние двух списков",
+    task: "Слить два упорядоченных списка фамилий в один упорядоченный список.",
+    code: String.raw`#include <iostream>
+#include <list>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+string rnd_fam(int len) {
+  string s;
+  for (int i = 0; i < len; ++i)
+    s += 'a' + rand() % 26;
+  return s;
+}
+
+int main() {
+  srand(time(0));
+  list<string> l1, l2;
+
+  for (int i = 0; i < 10; ++i) {
+    l1.push_back(rnd_fam(rand() % 8 + 1));
+    l2.push_back(rnd_fam(rand() % 8 + 1));
+  }
+
+  l1.sort();
+  l2.sort();
+  l1.merge(l2);
+
+  for (const string& s : l1) cout << s << endl;
+  return 0;
+}`
+  },
+  {
+    id: "l5", cat: "list",
+    title: "Фамилии в обоих списках",
+    task: "Выбрать в третий список фамилии, входящие в оба упорядоченных списка.",
+    code: String.raw`#include <iostream>
+#include <list>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+string rnd_fam(int len) {
+  string s;
+  for (int i = 0; i < len; ++i)
+    s += 'a' + rand() % 26;
+  return s;
+}
+
+int main() {
+  srand(time(0));
+  list<string> l1, l2, l3;
+
+  for (int i = 0; i < 10; ++i) {
+    l1.push_back(rnd_fam(rand() % 8 + 1));
+    l2.push_back(rnd_fam(rand() % 8 + 1));
+  }
+
+  l1.sort();
+  l2.sort();
+
+  auto it1 = l1.begin(), it2 = l2.begin();
+
+  while (it1 != l1.end() && it2 != l2.end()) {
+    if (*it1 < *it2) ++it1;
+    else if (*it2 < *it1) ++it2;
+    else {
+      l3.push_back(*it1);
+      ++it1;
+      ++it2;
+    }
+  }
+
+  for (const string& s : l3) cout << s << endl;
+  return 0;
+}`
+  },
+  {
+    id: "l6", cat: "list",
+    title: "В первом, но не во втором",
+    task: "Выбрать фамилии, входящие в первый список, но отсутствующие во втором.",
+    code: String.raw`#include <iostream>
+#include <list>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+string rnd_fam(int len) {
+  string s;
+  for (int i = 0; i < len; ++i)
+    s += 'a' + rand() % 26;
+  return s;
+}
+
+int main() {
+  srand(time(0));
+  list<string> l1, l2, l3;
+
+  for (int i = 0; i < 10; ++i) {
+    l1.push_back(rnd_fam(rand() % 8 + 1));
+    l2.push_back(rnd_fam(rand() % 8 + 1));
+  }
+
+  l1.sort();
+  l2.sort();
+
+  auto it1 = l1.begin(), it2 = l2.begin();
+
+  while (it1 != l1.end()) {
+    while (it2 != l2.end() && *it2 < *it1)
+      ++it2;
+
+    if (it2 == l2.end() || *it1 != *it2)
+      l3.push_back(*it1);
+
+    ++it1;
+  }
+
+  for (const string& s : l3) cout << s << endl;
+  return 0;
+}`
+  },
+  {
+    id: "l7", cat: "list",
+    title: "Инвертировать список",
+    task: "Записать фамилии в обратном порядке.",
+    code: String.raw`#include <iostream>
+#include <list>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+string rnd_fam(int len) {
+  string s;
+  for (int i = 0; i < len; ++i)
+    s += 'a' + rand() % 26;
+  return s;
+}
+
+int main() {
+  srand(time(0));
+  list<string> l;
+
+  for (int i = 0; i < 10; ++i)
+    l.push_back(rnd_fam(rand() % 8 + 1));
+
+  l.reverse();
+
+  for (const string& s : l) cout << s << endl;
+  return 0;
+}`
+  },
+
+  {
+    id: "s1", cat: "set",
+    title: "Где больше разных букв",
+    task: "Выяснить, в каком предложении больше различных латинских букв. Регистр не учитывается.",
+    code: String.raw`#include <iostream>
+#include <set>
+#include <string>
+#include <cctype>
+using namespace std;
+
+set<char> letters(const string& text) {
+  set<char> result;
+
+  for (unsigned char c : text) {
+    char lower = static_cast<char>(tolower(c));
+    if (lower >= 'a' && lower <= 'z')
+      result.insert(lower);
+  }
+
+  return result;
+}
+
+int main() {
+  string s1 = "hello world";
+  string s2 = "hello world! this is longer";
+
+  set<char> set1 = letters(s1);
+  set<char> set2 = letters(s2);
+
+  if (set1.size() > set2.size())
+    cout << "В 1-м больше\n";
+  else if (set2.size() > set1.size())
+    cout << "Во 2-м больше\n";
+  else
+    cout << "Одинаково\n";
+
+  return 0;
+}`
+  },
+  {
+    id: "s2", cat: "set",
+    title: "Есть ли буква a",
+    task: "Определить, входит ли латинская буква a в предложение.",
+    code: String.raw`#include <iostream>
+#include <set>
+#include <string>
+using namespace std;
+
+int main() {
+  string s = "this is a sample sentence";
+  set<char> letters;
+
+  for (char c : s)
+    if (c != ' ') letters.insert(c);
+
+  if (letters.find('a') != letters.end())
+    cout << "Входит\n";
+  else
+    cout << "Не входит\n";
+
+  return 0;
+}`
+  },
+  {
+    id: "s3", cat: "set",
+    title: "Минимум и максимум",
+    task: "Сгенерировать 20 чисел от 0 до 50 и найти минимум и максимум через set.",
+    code: String.raw`#include <iostream>
+#include <set>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+  srand(time(0));
+  set<int> numbers;
+
+  for (int i = 0; i < 20; ++i)
+    numbers.insert(rand() % 51);
+
+  cout << "Мин: " << *numbers.begin() << endl;
+  cout << "Макс: " << *numbers.rbegin() << endl;
+  return 0;
+}`
+  },
+  {
+    id: "s4", cat: "set",
+    title: "Числа хотя бы в одном массиве",
+    task: "Создать два массива по 10 чисел и найти элементы, входящие хотя бы в один.",
+    code: String.raw`#include <iostream>
+#include <vector>
+#include <set>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+  srand(time(0));
+  vector<int> a(10), b(10);
+
+  for (int i = 0; i < 10; ++i) {
+    a[i] = rand() % 11;
+    b[i] = rand() % 11;
+  }
+
+  set<int> all(a.begin(), a.end());
+  all.insert(b.begin(), b.end());
+
+  for (int x : all) cout << x << " ";
+  return 0;
+}`
+  },
+  {
+    id: "s5", cat: "set",
+    title: "Проверить наличие повторов",
+    task: "Определить, есть ли повторы среди 20 случайных чисел от 0 до 50.",
+    code: String.raw`#include <iostream>
+#include <vector>
+#include <set>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+  srand(time(0));
+  vector<int> v(20);
+
+  for (int i = 0; i < 20; ++i)
+    v[i] = rand() % 51;
+
+  set<int> s(v.begin(), v.end());
+
+  if (s.size() < v.size())
+    cout << "Повторы есть\n";
+  else
+    cout << "Все уникальны\n";
+
+  return 0;
+}`
+  },
+  {
+    id: "s6", cat: "set",
+    title: "Объединить без дубликатов",
+    task: "Объединить два массива в один упорядоченный массив без повторов.",
+    code: String.raw`#include <iostream>
+#include <vector>
+#include <set>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+  srand(time(0));
+  vector<int> a(20), b(20);
+
+  for (int i = 0; i < 20; ++i) {
+    a[i] = rand() % 51;
+    b[i] = rand() % 51;
+  }
+
+  set<int> s(a.begin(), a.end());
+  s.insert(b.begin(), b.end());
+
+  // Превращаем множество в массив.
+  vector<int> result(s.begin(), s.end());
+
+  for (int x : result) cout << x << " ";
+  return 0;
+}`
+  },
+  {
+    id: "s7", cat: "set",
+    title: "Найти x или соседние числа",
+    task: "Найти x; если его нет — вывести ближайший меньший и больший элементы.",
+    code: String.raw`#include <iostream>
+#include <set>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+int main() {
+  srand(time(0));
+  set<int> s;
+
+  for (int i = 0; i < 20; ++i)
+    s.insert(rand() % 51);
+
+  int x;
+  cin >> x;
+
+  auto it = s.find(x);
+
+  if (it != s.end()) {
+    cout << "Присутствует\n";
+  } else {
+    auto lb = s.lower_bound(x);
+
+    if (lb == s.begin()) {
+      cout << "Больший: " << *lb << endl;
+    } else if (lb == s.end()) {
+      --lb;
+      cout << "Меньший: " << *lb << endl;
+    } else {
+      auto prev_it = lb;
+      --prev_it;
+      cout << "Меньший: " << *prev_it
+           << ", Больший: " << *lb << endl;
+    }
+  }
+
+  return 0;
+}`
+  }
+];
+
+const practiceCats = [
+  { id: "vector", name: "vector", color: "var(--blue)" },
+  { id: "list", name: "list", color: "var(--green)" },
+  { id: "set", name: "set", color: "var(--orange)" }
+];
+
+const tickets = [
+  {
+    number: 10,
+    topics: ["base", "access"],
+    practice: "l4"
+  },
+  {
+    number: 6,
+    topics: ["virtual_definition", "funcs"],
+    practice: "v5"
+  },
+  {
+    number: 15,
+    topics: ["virtual_rules", "abstract"],
+    practice: "v2"
+  },
+  {
+    number: 3,
+    topics: ["polymorphism", "vtable"],
+    practice: "v6"
+  },
+  {
+    number: 7,
+    topics: ["base", "access", "names"],
+    practice: "l3",
+    extra: {
+      title: "Исправление кода из билета",
+      blocks: [
+        ["p", "Поля базы сделаны protected; базовое поле b обозначено как Base::b. Метод print вызывается с маленькой буквы."],
+        ["c", String.raw`#include <iostream>
+using namespace std;
+
+class Base {
+protected:
+  int a, b;
+public:
+  Base(int A = 0, int B = 0) : a(A), b(B) {}
+  void print() {
+    cout << " Base: " << a << ' ' << b;
+  }
+};
+
+class Derived : public Base {
+  int b, c;
+public:
+  Derived(int B = 1, int C = 1) : b(B), c(C) {}
+
+  Derived(int A, int B1, int B2, int C)
+    : Base(A, B1), b(B2), c(C) {}
+
+  void print() {
+    cout << " Derived: " << a << ' '
+         << Base::b << ' ' << b << ' ' << c;
+  }
+};
+
+int main() {
+  Derived Dr(1, 2, 3, 4);
+  Dr.print();
+  return 0;
+}`],
+        ["p", "Вывод: Derived: 1 2 3 4"]
+      ]
+    }
+  },
+  {
+    number: 11,
+    topics: ["constructors"],
+    practice: "s5"
+  },
+  {
+    number: 12,
+    topics: ["virtual_definition", "calls"],
+    practice: "v3",
+    extra: {
+      title: "Исправление условия",
+      blocks: [
+        ["p", "В исходном условии объявлен A(int), но создаётся A x;. Нужен доступный конструктор по умолчанию, например A(int = 0). Также B() должен корректно инициализировать базу."],
+        ["c", "class A {\npublic:\n  A(int = 0);\n  virtual int Func1(int);\n};\n\nclass B : public A {\npublic:\n  B();\n  int Func1(int) override;\n};"],
+        ["p", "Виртуальные вызовы: t1, t3, t4. Вызов t2 через объект x — без динамического выбора производной реализации."]
+      ]
+    }
+  }
+];
+
+const app = document.getElementById("app");
+const stack = [];
+
+function element(tag, className, text, parent) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) {
+    node.textContent = text;
+  }
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+function clear() {
+  app.textContent = "";
+}
+
+function open(view) {
+  stack.push(view);
+  view();
+  window.scrollTo(0, 0);
+}
+
+function back() {
+  if (stack.length > 1) {
+    stack.pop();
+    stack[stack.length - 1]();
+    window.scrollTo(0, 0);
+  }
+}
+
+function button(parent, title, subtitle, color, action) {
+  const b = element("button", "button", null, parent);
+  b.type = "button";
+  if (color) b.style.setProperty("--accent", color);
+  element("strong", "", title, b);
+  if (subtitle) element("small", "", subtitle, b);
+  b.addEventListener("click", action);
+  return b;
+}
+
+function backButton(parent) {
+  const b = button(parent, "‹ Назад", "", null, back);
+  b.classList.add("back");
+}
+
+function showBlocks(parent, blocks) {
+  let list = null;
+
+  blocks.forEach(function(block) {
+    const type = block[0];
+    const text = block[1];
+
+    if (type !== "l") list = null;
+
+    if (type === "p") {
+      element("p", "", text, parent);
+    } else if (type === "h") {
+      element("h3", "", text, parent);
+    } else if (type === "c") {
+      element("pre", "", text, parent);
+    } else if (type === "l") {
+      if (!list) list = element("ul", "", null, parent);
+      element("li", "", text, list);
+    }
+  });
+}
+
+function topicCard(topic, parent) {
+  const card = element("div", "card", null, parent);
+  element("h2", "", topic.title, card);
+  showBlocks(card, topic.blocks);
+}
+
+function practiceCard(item, parent) {
+  const card = element("div", "card", null, parent);
+  const cat = practiceCats.find(c => c.id === item.cat);
+
+  const label = element("span", "eyebrow", item.cat, card);
+  label.style.setProperty("--accent", cat.color);
+
+  element("h2", "", item.title, card);
+  element("p", "", item.task, card);
+  element("h3", "", "Решение C++", card);
+  element("pre", "", item.code, card);
+
+  element(
+    "p",
+    "note",
+    "Код прокручивается по горизонтали. Для случайных данных вывод меняется.",
+    card
+  );
+}
+
+function home() {
+  clear();
+
+  element("h1", "", "C++ · Коллоквиум", app);
+  element("p", "muted", "Теория, практика и готовые билеты", app);
+
+  button(
+    app,
+    "Теория",
+    "Категории → нужная тема",
+    "var(--purple)",
+    () => open(theoryCategories)
+  );
+
+  button(
+    app,
+    "Практика",
+    "vector · list · set",
+    "var(--blue)",
+    () => open(practiceCategories)
+  );
+
+  button(
+    app,
+    "Готовые билеты",
+    "10 · 6 · 15 · 3 · 7 · 11 · 12",
+    "var(--pink)",
+    () => open(ticketList)
+  );
+}
+
+function theoryCategories() {
+  clear();
+  element("h1", "", "Теория", app);
+  element("p", "muted", "Выбери категорию", app);
+
+  theoryCats.forEach(function(cat) {
+    button(app, cat.name, cat.sub, cat.color, function() {
+      open(() => theoryList(cat.id));
+    });
+  });
+
+  backButton(app);
+}
+
+function theoryList(catId) {
+  clear();
+
+  const cat = theoryCats.find(c => c.id === catId);
+  element("h1", "", cat.name, app);
+  element("p", "muted", "Выбери нужную тему", app);
+
+  theory.filter(t => t.cat === catId).forEach(function(topic) {
+    button(app, topic.title, "", cat.color, function() {
+      open(() => theoryDetail(topic.id));
+    });
+  });
+
+  backButton(app);
+}
+
+function theoryDetail(id) {
+  clear();
+  const topic = theory.find(t => t.id === id);
+  topicCard(topic, app);
+  backButton(app);
+}
+
+function practiceCategories() {
+  clear();
+  element("h1", "", "Практика", app);
+  element("p", "muted", "Выбери класс контейнера", app);
+
+  practiceCats.forEach(function(cat) {
+    const count = practice.filter(p => p.cat === cat.id).length;
+
+    button(
+      app,
+      cat.name,
+      count + " задач",
+      cat.color,
+      () => open(() => practiceList(cat.id))
+    );
+  });
+
+  backButton(app);
+}
+
+function practiceList(catId) {
+  clear();
+
+  const cat = practiceCats.find(c => c.id === catId);
+  element("h1", "", cat.name, app);
+  element("p", "muted", "Выбери задачу", app);
+
+  practice.filter(p => p.cat === catId).forEach(function(item) {
+    button(app, item.title, "", cat.color, function() {
+      open(() => practiceDetail(item.id));
+    });
+  });
+
+  backButton(app);
+}
+
+function practiceDetail(id) {
+  clear();
+  const item = practice.find(p => p.id === id);
+  practiceCard(item, app);
+  backButton(app);
+}
+
+function ticketList() {
+  clear();
+
+  element("h1", "", "Готовые билеты", app);
+  element("p", "muted", "Теория и практика вместе", app);
+
+  tickets.forEach(function(ticket) {
+    button(
+      app,
+      "Билет " + ticket.number,
+      "Открыть решение",
+      "var(--pink)",
+      () => open(() => ticketDetail(ticket.number))
+    );
+  });
+
+  backButton(app);
+}
+
+function ticketDetail(number) {
+  clear();
+
+  const ticket = tickets.find(t => t.number === number);
+
+  element("h1", "", "Билет " + number, app);
+  element("div", "section", "Теория", app);
+
+  ticket.topics.forEach(function(id) {
+    const topic = theory.find(t => t.id === id);
+    if (topic) topicCard(topic, app);
+  });
+
+  if (ticket.extra) {
+    topicCard(ticket.extra, app);
+  }
+
+  element("div", "section", "Практика", app);
+
+  const item = practice.find(p => p.id === ticket.practice);
+  if (item) practiceCard(item, app);
+
+  backButton(app);
+}
+
+stack.push(home);
+home();
+</script>
+</body>
+</html>
